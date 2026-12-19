@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>astroecho</title>
+<meta name="description" content="Company index page of astroecho, an independent Linux systems engineering collective from Ukraine, built to look like the kernel.org git repository index: logo header, index tab with search box, grouped table of entries. Entries cover Astroxsi Linux, Asbuntu, the asx package manager, sponsorship, privacy policy and trademark notice.">
+<style>
+  body { margin: 0; }
+  /* Layout: a faithful copy of the cgit index (git.kernel.org): header table, tab bar with search, grouped list table. */
+  :root {
+    --bg: #14171b;
+    --fg: #d3d7dc;
+    --muted: #8b949e;
+    --section: #8b949e;
+    --link: #8ab4ff;
+    --line: #353b43;
+    --hover: #1e2329;
+    --tabon: #353b43;
+    --tabon-fg: #ffffff;
+    --head: #ffffff;
+    --thc: #8ab4ff;
+    --upd: #5fc95f;
+    --inbg: #0e1114;
+    --logofx: invert(1) hue-rotate(180deg);
+    --font: sans-serif;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #ffffff; --fg: #333333; --muted: #777777; --section: #888888; --link: #0000ee;
+    --line: #cccccc; --hover: #eeeeee; --tabon: #cccccc; --tabon-fg: #000000; --head: #000000;
+    --thc: #2a4a9a; --upd: #008800; --inbg: #ffffff; --logofx: none; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 10pt/1.35 var(--font);
+    padding-block: 4px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+  /* header and tab bar: a compact block on the left, as on kernel.org */
+  .top { max-width: 780px; }
+  /* header */
+  table.header { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  table.header td { padding: 0; vertical-align: middle; }
+  td.logo { width: 1%; padding-left: 10px !important; }
+  td.logo a { display: inline-block; line-height: 0; }
+  td.logo img { height: 56px; width: auto; display: block; filter: var(--logofx); }
+  td.main { font-size: 250%; white-space: nowrap; padding-left: 2px !important; }
+  td.main a { color: var(--head); }
+  td.main a:hover { text-decoration: none; }
+  td.sub { color: var(--muted); border-top: solid 1px var(--line); padding-left: 2px !important; padding-top: 2px !important; vertical-align: top; }
+
+  /* tabs + search */
+  .bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+         margin-top: 2em; border-bottom: solid 3px var(--line); }
+  .tabs a { display: inline-block; padding: 2px .75em; font-size: 110%; color: var(--muted); }
+  .tabs a.active { color: var(--tabon-fg); background: var(--tabon); }
+  .tabs a:hover { text-decoration: none; color: var(--tabon-fg); }
+  .tools { display: flex; align-items: center; gap: 1em; padding: 0 1em 2px 0; flex-wrap: wrap; }
+  .tools a { font-size: 90%; color: var(--muted); }
+  .tools a:hover { color: var(--fg); }
+  form.search { white-space: nowrap; }
+  form.search input { font: inherit; font-size: 90%; color: var(--fg); background: var(--inbg); border: 1px solid var(--line); padding: 1px 3px; width: 10em; }
+  form.search button { font: inherit; font-size: 90%; color: var(--fg); background: var(--hover); border: 1px solid var(--line); padding: 1px 6px; cursor: pointer; }
+
+  figure.photo { margin: 14px 0 4px; max-width: 780px; }
+  figure.photo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+
+  /* list */
+  .listwrap { overflow-x: auto; }
+  table.list { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  table.list th { font-weight: bold; text-align: left; padding: .1em .5em .05em .5em; vertical-align: bottom; color: var(--thc); }
+  table.list td { padding: .1em .5em; vertical-align: top; border: none; }
+  table.list tr:hover td { background: var(--hover); }
+  table.list tr.nohover:hover td { background: transparent; }
+  td.reposection { font-style: italic; color: var(--section); padding-top: .6em !important; }
+  td.name { white-space: nowrap; padding-right: 1.5em !important; }
+  td.name a { font-weight: normal; }
+  td.desc { max-width: 78ch; }
+  td.desc ul { margin: .35em 0 0; padding-left: 1.2em; }
+  td.desc li { margin-bottom: .3em; }
+  td.owner { white-space: nowrap; color: var(--fg); }
+  td.upd { white-space: nowrap; color: var(--upd); }
+  td.lnk { white-space: nowrap; font-size: 80%; }
+  td.lnk a + a { margin-left: .8em; }
+  tr[hidden] { display: none; }
+  .none { padding: .6em .5em; color: var(--muted); }
+
+  footer { margin-top: 2.5em; padding-top: .4em; border-top: solid 1px var(--line); color: var(--muted); font-size: 90%; }
+
+  @media (max-width: 700px) {
+    td.main { font-size: 160%; white-space: normal; }
+    td.logo img { height: 44px; }
+    th.owner, td.owner, th.upd, td.upd { display: none; }
+    td.name { white-space: normal; padding-right: .5em !important; width: 7.5em; }
+  }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div class="top">
+  <table class="header">
+    <tr>
+      <td class="main"><a href="#top">astroecho™ project index</a></td>
+      <td class="logo" rowspan="2"><a href="#top" aria-label="astroecho"><img src="astroecho-logo.svg" alt="astroecho" width="243" height="56"></a></td>
+    </tr>
+    <tr><td class="sub">Independent systems engineering collective · Founded 2026 in Ukraine</td></tr>
+  </table>
+
+  <div class="bar">
+    <div class="tabs"><a class="active" href="#top">index</a></div>
+    <div class="tools">
+      <a href="#top" id="theme" role="button" aria-label="Switch colour theme">dark theme</a>
+      <form class="search" id="f" role="search">
+        <input id="q" type="search" aria-label="Filter entries" autocomplete="off">
+        <button type="submit">search</button>
+      </form>
+    </div>
+  </div>
+  </div>
+
+  <figure class="photo" id="photo" hidden><img id="photoimg" alt="astroecho"></figure>
+
+  <div class="listwrap">
+  <table class="list" id="list">
+    <thead>
+      <tr class="nohover"><th>Name</th><th>Description</th><th class="owner">Owner</th><th class="upd">Updated</th><th class="lnk">Links</th></tr>
+    </thead>
+    <tbody>
+      <tr class="nohover" data-group="company"><td class="reposection" colspan="5">astroecho/company</td></tr>
+      <tr data-group="company" id="about">
+        <td class="name"><a href="#about">About astroecho™</a></td>
+        <td class="desc">Founded in 2026 in Ukraine, astroecho™ is an independent systems engineering collective and software development studio focused on low-level Linux architecture, custom kernel optimization, lightweight userspace environments, and next-generation package management. Operating as a remote, cross-border engineering team, we build fast, transparent, and self-contained software ecosystems free from corporate telemetry, forced sandboxing layers, and unnecessary background bloat.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#about">read</a></td>
+      </tr>
+      <tr data-group="company" id="philosophy">
+        <td class="name"><a href="#philosophy">Our Engineering Philosophy</a></td>
+        <td class="desc">Modern desktop operating systems have become increasingly heavy, opaque, and dependent on background tracking services. At astroecho™, we believe that users and developers deserve complete control over their hardware and software stack. Every distribution, utility, and repository maintained under the astroecho™ umbrella is engineered for high performance, minimal resource overhead, and strict adherence to zero-telemetry principles.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#philosophy">read</a></td>
+      </tr>
+      <tr data-group="company" id="portal">
+        <td class="name"><a href="#portal">Primary Distribution Portal</a></td>
+        <td class="desc">All official ISO releases, installation documentation, kernel changelogs, and direct system downloads are published and maintained on our primary distribution portal: <a href="https://astro.notici.as">astro.notici.as</a></td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#portal">read</a> <a href="https://astro.notici.as">open</a></td>
+      </tr>
+
+      <tr class="nohover" data-group="projects"><td class="reposection" colspan="5">astroecho/projects</td></tr>
+      <tr data-group="projects" id="astroxsi">
+        <td class="name"><a href="#astroxsi">Astroxsi Linux</a></td>
+        <td class="desc">Our flagship rolling-release desktop distribution built around a custom-compiled Linux 7.3.6-1-astro kernel and modern GNOME on Wayland. Designed for speed and low memory footprint, Astroxsi Linux packs a complete, responsive desktop experience and Calamares installer into a highly compressed ~2.5 GB live image.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#astroxsi">read</a></td>
+      </tr>
+      <tr data-group="projects" id="asbuntu">
+        <td class="name"><a href="#asbuntu">Asbuntu (Clean Ubuntu Fork)</a></td>
+        <td class="desc">A stripped-down, privacy-first fork of Ubuntu engineered for users who require standard .deb ecosystem compatibility without Canonical bloat. All telemetry services (ubuntu-report, popularity-contest, apport, whoopsie) and the entire snapd subsystem are permanently removed at the image build stage.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#asbuntu">read</a></td>
+      </tr>
+      <tr data-group="projects" id="asx">
+        <td class="name"><a href="#asx">asx Package Manager</a></td>
+        <td class="desc">Our native package manager written in C, engineered to go beyond traditional tools like pacman and apt in speed, extensibility, and architectural flexibility. Built with multi-target support in mind, asx is actively developed for x86_64, upcoming aarch64 (ARM64) platforms, and lightweight musl + BusyBox environments.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#asx">read</a></td>
+      </tr>
+      <tr data-group="projects" id="sponsorship">
+        <td class="name"><a href="#sponsorship">Infrastructure Sponsorship &amp; Open Collaboration</a></td>
+        <td class="desc">Beyond internal development, astroecho™ serves as a technical and infrastructure sponsor for independent, niche Linux distributions. Through direct engineering collaboration, we provide custom package manager ports (including native musl + BusyBox builds of asx), linear repository indexing, and cross-project support to help independent systems thrive without relying on commercial cloud monopolies.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#sponsorship">read</a></td>
+      </tr>
+
+      <tr class="nohover" data-group="policy"><td class="reposection" colspan="5">astroecho/policy</td></tr>
+      <tr data-group="policy" id="privacy">
+        <td class="name"><a href="#privacy">Privacy Policy (Zero Telemetry by Design)</a></td>
+        <td class="desc">astroecho™ does not collect, sell, or monetize user data. Neither our websites nor our operating systems contain tracking scripts, advertising pixels, analytics cookies, or background usage reporters. Our web portals operate as static infrastructure routed through env.pm DNS and hosted on GitHub Pages; any standard HTTP connection metadata (such as IP addresses) is processed transiently solely by the underlying network provider for DDoS mitigation and content delivery.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#privacy">read</a></td>
+      </tr>
+      <tr data-group="policy" id="legal">
+        <td class="name"><a href="#legal">Intellectual Property, Trademarks &amp; Disclaimer</a></td>
+        <td class="desc">The name astroecho™, the astroecho emblem, website layout, original documentation, and custom tooling architecture are the intellectual property of the astroecho™ project (© 2026 astroecho™. All rights reserved.). Unauthorized cloning, mirroring, or commercial misrepresentation of our brand assets and visual identity is strictly prohibited. All operating systems, custom kernels, and software packages are provided "AS IS", without warranty of any kind, express or implied. Underlying open-source components remain governed by their respective upstream licenses.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#legal">read</a></td>
+      </tr>
+
+      <tr class="nohover" data-group="terms"><td class="reposection" colspan="5">Terms of Service &amp; Legal Policy — astroecho™</td></tr>
+      <tr data-group="terms" id="tos-1">
+        <td class="name"><a href="#tos-1">1. Acceptance of Terms</a></td>
+        <td class="desc">By accessing, browsing, cloning, or downloading any software, ISO images, source code, packages, or documentation hosted on astroecho™ portals (including astroecho.env.pm and our primary distribution portal at astro.notici.as), you acknowledge and agree to comply with these Terms of Service. If you do not agree with any part of these terms, you must discontinue use of our infrastructure and software immediately.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-1">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-2">
+        <td class="name"><a href="#tos-2">2. Scope of Services &amp; Distributions</a></td>
+        <td class="desc">astroecho™ provides independent systems engineering resources, Linux distributions (Astroxsi Linux, Asbuntu), custom kernel builds (Linux 7.3.6-1-astro), native package management tooling (asx), and linear repository hosting. All materials are provided for educational, personal, and technical development purposes.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-2">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-3">
+        <td class="name"><a href="#tos-3">3. Intellectual Property, Trademarks &amp; Anti-Cloning Policy</a></td>
+        <td class="desc"><ul><li><strong>Brand &amp; Visual Identity:</strong> The name astroecho™, the astroecho emblem, logo assets, website layout, HTML/CSS structure, and original documentation are the exclusive intellectual property of the astroecho™ project (© 2026 astroecho™. All rights reserved.).</li><li><strong>Prohibition of Unauthorized Copying:</strong> You are strictly prohibited from cloning, scraping, mirroring, or redistributing our website design, branding, or original project identity under a different name without explicit written permission from the astroecho™ maintainers.</li><li><strong>Upstream Components:</strong> Third-party open-source software (including the Linux kernel, GNU utilities, GNOME, and upstream packages) remains governed by its respective original open-source licenses.</li></ul></td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-3">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-4">
+        <td class="name"><a href="#tos-4">4. Acceptable Use of Infrastructure</a></td>
+        <td class="desc">Users agree not to abuse our static mirrors, package indexes, or DNS routing. Automated scraping, DDoS attacks, bandwidth exhaustion, or attempting to inject malicious binaries into community mirrors is strictly forbidden and will result in permanent access blocks.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-4">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-5">
+        <td class="name"><a href="#tos-5">5. Disclaimer of Warranties ("AS IS")</a></td>
+        <td class="desc">All operating systems, custom kernels, installers, and package manager builds distributed by astroecho™ are provided strictly on an "AS IS" and "AS AVAILABLE" basis, without warranties or guarantees of any kind, either express or implied. astroecho™ makes no warranty that the software will be error-free, uninterrupted, or compatible with every hardware configuration.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-5">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-6">
+        <td class="name"><a href="#tos-6">6. Limitation of Liability</a></td>
+        <td class="desc">In no event shall astroecho™, its founders, contributors, or sponsored ecosystem partners be liable for any direct, indirect, incidental, or consequential damages—including data loss, disk partitioning errors, hardware malfunction, or system downtime—arising out of the installation or use of our distributions, kernels, or package tools. You assume full responsibility for backing up your data prior to installing any operating system or system-level package.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-6">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-7">
+        <td class="name"><a href="#tos-7">7. Privacy &amp; Zero-Telemetry Commitment</a></td>
+        <td class="desc">astroecho™ enforces a strict zero-telemetry policy across all official websites and operating systems. We do not collect personal information, behavioral analytics, or system usage reports. Basic network connection logs (such as IP addresses) may be processed temporarily solely by underlying hosting providers (GitHub Pages / env.pm) for security and content delivery.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-7">read</a></td>
+      </tr>
+      <tr data-group="terms" id="tos-8">
+        <td class="name"><a href="#tos-8">8. Changes to Terms</a></td>
+        <td class="desc">astroecho™ reserves the right to update, modify, or replace these Terms of Service at any time without prior notice. Continued use of our portals and software constitutes acceptance of the revised terms.</td>
+        <td class="owner">astroecho™</td><td class="upd">Dec 2026</td><td class="lnk"><a href="#tos-8">read</a></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="none" id="none" hidden>No entries match.</p>
+
+  <footer>© 2026 astroecho™. All rights reserved.</footer>
+</div>
+
+<script>
+  (function () {
+    var q = document.getElementById('q'), rows = document.querySelectorAll('#list tbody tr'),
+        none = document.getElementById('none');
+    function run() {
+      var t = q.value.trim().toLowerCase(), shown = {}, any = false, i, r, g;
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i]; if (r.querySelector('.reposection')) continue;
+        var ok = !t || r.textContent.toLowerCase().indexOf(t) !== -1;
+        r.hidden = !ok; if (ok) { shown[r.getAttribute('data-group')] = 1; any = true; }
+      }
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i]; if (!r.querySelector('.reposection')) continue;
+        g = r.getAttribute('data-group'); r.hidden = !shown[g];
+      }
+      none.hidden = any;
+    }
+    q.addEventListener('input', run);
+    document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  })();
+</script>
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme');
+    function isDark() { return root.getAttribute('data-theme') !== 'light'; }
+    function label() { btn.textContent = isDark() ? 'light theme' : 'dark theme'; }
+    try { if (localStorage.getItem('astroecho-theme') === 'light') root.setAttribute('data-theme', 'light'); } catch (e) {}
+    label();
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('astroecho-theme', next); } catch (e2) {}
+      label();
+    });
+  })();
+</script>
+<script>
+  /* Looks for a photo next to this page (same folder of the repository). The first name that loads is shown; if none exists the block stays hidden. */
+  (function () {
+    var names = ['photo', 'image'], exts = ['jpg', 'jpeg', 'png', 'webp'], list = [], i, j;
+    for (i = 0; i < names.length; i++) for (j = 0; j < exts.length; j++) list.push(names[i] + '.' + exts[j]);
+    var fig = document.getElementById('photo'), shown = document.getElementById('photoimg'), n = 0;
+    function next() {
+      if (n >= list.length) return;
+      var probe = new Image(), src = list[n++];
+      probe.onload = function () { shown.src = src; fig.hidden = false; };
+      probe.onerror = next;
+      probe.src = src;
+    }
+    next();
+  })();
+</script>
+
+</body>
+</html>
